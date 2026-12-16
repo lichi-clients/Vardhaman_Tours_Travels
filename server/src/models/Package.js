@@ -30,6 +30,36 @@ const packageSchema = new mongoose.Schema(
       required: true,
     },
 
+    category: {
+      type: String,
+      enum: [
+        "General",
+        "Adventure",
+        "Beach",
+        "Cultural",
+        "Family",
+        "Pilgrimage",
+        "Wildlife",
+      ],
+      default: "General",
+      trim: true,
+    },
+
+    inclusions: {
+      type: [{ type: String, trim: true, maxlength: 200 }],
+      default: [],
+    },
+
+    exclusions: {
+      type: [{ type: String, trim: true, maxlength: 200 }],
+      default: [],
+    },
+
+    itinerary: {
+      type: [{ type: String, trim: true, maxlength: 500 }],
+      default: [],
+    },
+
     image: {
       type: String,
       default: "",

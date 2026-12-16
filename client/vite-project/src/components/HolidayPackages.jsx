@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { MapPin, Clock, ArrowUpRight } from "lucide-react";
+import { MapPin, ArrowUpRight } from "lucide-react";
 import API from "../api/axios";
 
 function HolidayPackages() {
@@ -15,8 +15,6 @@ function HolidayPackages() {
 const fetchPackages = async () => {
   try {
     const response = await API.get("/packages");
-
-    console.log("API Response:", response.data);
 
     setPackages(response.data.data || []);
   } catch (err) {
@@ -72,21 +70,25 @@ const fetchPackages = async () => {
           </p>
         ) : (
           <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {packages.slice(0, 6).map((item) => (
+            {packages.slice(0, 3).map((item) => (
               <div
                 key={item._id}
                 className="group overflow-hidden rounded-2xl bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl"
               >
                 <div className="relative h-64 overflow-hidden">
-                  <img
-                    src={
-                      item.image ||
-                      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
-                    }
-                    alt={item.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                  />
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-2 bg-slate-100 text-sm text-slate-500">
+                      <MapPin size={24} className="text-slate-400" aria-hidden="true" />
+                      Package image not added
+                    </div>
+                  )}
 
                   <div className="absolute bottom-4 left-4 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-slate-900">
                     {item.duration}
@@ -116,9 +118,9 @@ const fetchPackages = async () => {
                     </div>
 
                     <Link
-                      to="/contact"
+                      to={`/packages/${item._id}`}
                       className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-500 text-slate-950 transition hover:bg-slate-950 hover:text-white"
-                      aria-label={`Enquire about ${item.title}`}
+                      aria-label={`View ${item.title} package`}
                     >
                       <ArrowUpRight size={21} />
                     </Link>

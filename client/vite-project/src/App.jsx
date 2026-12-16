@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import Services from "./pages/Services";
 import Packages from "./pages/Packages";
+import Destinations from "./pages/Destinations";
 import Contact from "./pages/Contact";
 
 import MainLayout from "./layouts/MainLayout";
@@ -23,6 +24,8 @@ import AdminBookings from "./admin/pages/AdminBookings";
 import PackageDetails from "./pages/PackageDetails";
 import BookingForm from "./pages/BookingForm";
 import CheckBookingStatus from "./pages/CheckBookingStatus";
+import CustomerActivity from "./pages/CustomerActivity";
+import LegalPlaceholder from "./pages/LegalPlaceholder";
 function App() {
   return (
     <Routes>
@@ -77,11 +80,27 @@ function App() {
     </MainLayout>
   }
 />
+<Route
+  path="/my-activity"
+  element={
+    <MainLayout>
+      <CustomerActivity />
+    </MainLayout>
+  }
+/>
       <Route
         path="/services"
         element={
           <MainLayout>
             <Services />
+          </MainLayout>
+        }
+      />
+      <Route
+        path="/destinations"
+        element={
+          <MainLayout>
+            <Destinations />
           </MainLayout>
         }
       />
@@ -107,6 +126,22 @@ function App() {
         element={
           <MainLayout>
             <Contact />
+          </MainLayout>
+        }
+      />
+      <Route
+        path="/privacy-policy"
+        element={
+          <MainLayout>
+            <LegalPlaceholder />
+          </MainLayout>
+        }
+      />
+      <Route
+        path="/terms-and-conditions"
+        element={
+          <MainLayout>
+            <LegalPlaceholder />
           </MainLayout>
         }
       />

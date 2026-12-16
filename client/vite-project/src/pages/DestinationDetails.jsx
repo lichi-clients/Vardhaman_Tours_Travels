@@ -16,7 +16,7 @@ function DestinationDetails() {
       try {
         const response = await API.get(`/destinations/${id}`);
         setDestination(response.data.data);
-      } catch (err) {
+      } catch {
         setError("Destination details could not be loaded.");
       } finally {
         setLoading(false);
@@ -53,11 +53,17 @@ function DestinationDetails() {
         </Link>
 
         <div className="overflow-hidden rounded-2xl bg-white shadow-lg">
-          <img
-            src={destination.image}
-            alt={destination.name}
-            className="h-[350px] w-full object-cover md:h-[480px]"
-          />
+          {destination.image ? (
+            <img
+              src={destination.image}
+              alt={destination.name}
+              className="h-[300px] w-full object-cover sm:h-[380px] md:h-[480px]"
+            />
+          ) : (
+            <div className="flex h-[300px] items-center justify-center bg-slate-100 text-sm text-slate-500 sm:h-[380px] md:h-[480px]">
+              Destination image not added
+            </div>
+          )}
 
           <div className="p-8 md:p-12">
             <div className="mb-4 flex items-center gap-2 font-semibold text-amber-600">

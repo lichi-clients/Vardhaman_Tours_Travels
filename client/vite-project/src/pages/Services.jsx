@@ -9,7 +9,7 @@ import {
   Headphones,
   ArrowRight,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import API from "../api/axios";
 
@@ -22,10 +22,36 @@ const iconMap = {
   Headphones,
 };
 
+const enquiryCategories = {
+  flights: { label: "Flight", serviceType: "Flight" },
+  hotels: { label: "Hotel", serviceType: "Hotel" },
+  trains: { label: "Train", serviceType: "Train" },
+  buses: { label: "Bus", serviceType: "Bus" },
+  cabs: { label: "Cab", serviceType: "Cab" },
+  activities: { label: "Activity", serviceType: "Activity" },
+  visa: { label: "Visa", serviceType: "Visa" },
+};
+const serviceCategoryLabels = {
+  flights: "Flights",
+  hotels: "Hotels",
+  trains: "Trains",
+  buses: "Buses",
+  cabs: "Cabs",
+  activities: "Activities",
+  visa: "Visa assistance",
+  other: "Other",
+};
+
 function Services() {
+  const [searchParams] = useSearchParams();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const categorySlug = searchParams.get("category");
+  const selectedCategory = enquiryCategories[categorySlug];
+  const visibleServices = selectedCategory
+    ? services.filter((service) => (service.category || "other") === categorySlug)
+    : services;
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -37,7 +63,7 @@ function Services() {
             ? response.data.data
             : []
         );
-      } catch (err) {
+      } catch {
         setError("Unable to load services. Please try again later.");
       } finally {
         setLoading(false);
@@ -69,6 +95,29 @@ function Services() {
         </div>
       </section>
 
+      {selectedCategory && (
+        <section className="bg-amber-50 px-5 py-8">
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 rounded-2xl border border-amber-200 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">
+                Looking for {selectedCategory.label.toLowerCase()} assistance?
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                Send a request to our team. Availability and prices are confirmed
+                by the team; this website does not show live inventory.
+              </p>
+            </div>
+            <Link
+              to={`/contact?serviceType=${encodeURIComponent(selectedCategory.serviceType)}`}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              Request assistance
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
+
       <section className="px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center">
@@ -89,21 +138,25 @@ function Services() {
             <p className="py-16 text-center text-red-500">
               {error}
             </p>
-          ) : services.length === 0 ? (
+          ) : services.length === 0 || visibleServices.length === 0 ? (
             <div className="rounded-2xl bg-slate-50 px-5 py-16 text-center">
               <Compass className="mx-auto text-amber-500" size={42} />
 
               <h3 className="mt-4 text-xl font-bold text-slate-800">
-                Services Coming Soon
+                {selectedCategory
+                  ? `No ${selectedCategory.label.toLowerCase()} services published yet`
+                  : "Services Coming Soon"}
               </h3>
 
               <p className="mt-2 text-slate-500">
-                We are working on bringing you the best travel services.
+                {selectedCategory
+                  ? "You can still send a request to our team using the assistance option above."
+                  : "We are working on bringing you the best travel services."}
               </p>
             </div>
           ) : (
             <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((service) => {
+              {visibleServices.map((service) => {
                 const Icon = iconMap[service.icon] || Compass;
 
                 return (
@@ -129,14 +182,28 @@ function Services() {
                       <h3 className="text-xl font-bold text-slate-900">
                         {service.title}
                       </h3>
+                      <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-amber-800">
+                        {serviceCategoryLabels[service.category || "other"] ||
+                          serviceCategoryLabels.other}
+                      </p>
 
                       <p className="mt-3 min-h-16 leading-7 text-slate-600">
                         {service.description}
                       </p>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm">
+                        <span className="font-semibold text-slate-800">
+                          {service.priceLabel || "Ask for pricing"}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
+                          {service.bookingMode === "Booking Request"
+                            ? "Booking request"
+                            : "Enquiry"}
+                        </span>
+                      </div>
 
                       <Link
                         to={`/services/${service._id}`}
-                        className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-600"
+                        className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-amber-800"
                       >
                         Explore Service
                         <ArrowRight

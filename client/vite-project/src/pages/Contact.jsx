@@ -6,27 +6,43 @@ import {
   Mail,
   Send,
   Clock,
-  MessageCircle,
   Navigation,
 } from "lucide-react";
-import MainLayout from "../layouts/MainLayout";
+import { Link, useSearchParams } from "react-router-dom";
 import API from "../api/axios";
 import { useBusinessSettings } from "../context/BusinessSettingsContext";
+import WhatsAppLink from "../components/WhatsAppLink";
+
+const MIN_TRAVEL_DATE = new Date().toISOString().split("T")[0];
 
 function Contact() {
   const { settings } = useBusinessSettings();
+  const [searchParams] = useSearchParams();
+  const serviceTypes = [
+    "Holiday Package",
+    "Flight",
+    "Hotel",
+    "Train",
+    "Bus",
+    "Cab",
+    "Activity",
+    "Visa",
+  ];
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     name: "",
     phone: "",
     email: "",
-    serviceType: "Holiday Package",
-    from: "",
-    destination: "",
-    travelDate: "",
-    passengers: 1,
+    subject: searchParams.get("subject") || "",
+    serviceType: serviceTypes.includes(searchParams.get("serviceType"))
+      ? searchParams.get("serviceType")
+      : "Holiday Package",
+    from: searchParams.get("from") || "",
+    destination: searchParams.get("destination") || "",
+    travelDate: searchParams.get("travelDate") || "",
+    passengers: searchParams.get("passengers") || 1,
     message: "",
-  });
+  }));
 
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({
@@ -36,25 +52,19 @@ function Contact() {
 
   // Business Settings
   const phone = settings?.phone
-    ? settings.phone.replace(/\D/g, "")
-    : "";
-
-  const whatsapp = settings?.whatsapp
-    ? settings.whatsapp.replace(/\D/g, "")
+    ? settings.phone.replace(/[^\d+]/g, "")
     : "";
 
   const email = settings?.email || "";
   const address = settings?.address || "";
   const openingHours = settings?.openingHours || "";
+const mapEmbedUrl = address
+  ? `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`
+  : settings?.mapEmbedUrl || "";
 
-  // Automatically generate Google Maps URL from address
-  const mapEmbedUrl = address
-    ? `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`
-    : "";
-
-  const mapDirectionsUrl = address
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
-    : "";
+const mapDirectionsUrl = address
+  ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
+  : settings?.mapDirectionsUrl || "";
 
   // Form Input Handler
   const handleChange = (e) => {
@@ -91,6 +101,7 @@ function Contact() {
         name: "",
         phone: "",
         email: "",
+        subject: "",
         serviceType: "Holiday Package",
         from: "",
         destination: "",
@@ -115,9 +126,9 @@ function Contact() {
     "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:ring-4 focus:ring-amber-500/10";
 
   return (
-    <MainLayout>
+    <>
       {/* Page Header */}
-      <section className="bg-slate-950 px-6 pb-16 pt-40 text-center">
+      <section className="bg-slate-950 px-6 py-16 text-center">
         <p className="text-sm font-bold uppercase tracking-[3px] text-amber-400">
           Let's Plan Your Journey
         </p>
@@ -134,7 +145,7 @@ function Contact() {
 
       {/* Contact Section */}
       <section className="bg-[#F5F6F8] px-6 py-20 lg:px-10">
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-7xl gap-7 lg:grid-cols-[0.85fr_1.15fr]">
 
           {/* Contact Information */}
           <div className="rounded-3xl bg-slate-950 p-8 text-white md:p-10">
@@ -143,7 +154,7 @@ function Contact() {
             </p>
 
             <h2 className="mt-5 text-3xl font-bold">
-              We'd Love To Hear From You
+              {settings?.businessName || "We'd Love To Hear From You"}
             </h2>
 
             <p className="mt-4 leading-7 text-slate-300">
@@ -223,29 +234,24 @@ function Contact() {
             </div>
 
             {/* WhatsApp Button */}
-            {whatsapp && (
-              <a
-                href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
-                  "Hello, I would like to know more about your travel services."
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-10 flex w-full items-center justify-center gap-3 rounded-full bg-green-500 px-5 py-4 font-bold text-white transition hover:bg-green-600"
-              >
-                <MessageCircle size={20} />
-                Chat on WhatsApp
-              </a>
-            )}
+            <WhatsAppLink
+              number={settings?.whatsapp}
+              message={`Hello, I would like to know more about ${
+                settings?.businessName || "your travel services"
+              }.`}
+              className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-[#1FAF62] px-5 py-4 font-bold text-white transition hover:bg-[#168f4e]"
+              iconSize={20}
+            />
           </div>
 
           {/* Inquiry Form */}
-          <div className="rounded-3xl bg-white p-7 shadow-sm md:p-10 lg:col-span-2">
+          <div className="rounded-3xl bg-white p-7 shadow-sm md:p-10">
             <h2 className="text-2xl font-bold text-slate-900">
               Send Your Travel Inquiry
             </h2>
 
             <p className="mt-2 text-sm text-slate-500">
-              Fill in the details below to get started.
+              Fill in the details below. Use the same email and phone if you want to track this inquiry later.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-6">
@@ -275,14 +281,18 @@ function Contact() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    placeholder="Enter phone number"
+                    placeholder="10-digit phone number"
+                    pattern="[0-9]{10}"
+                    maxLength="10"
+                    autoComplete="tel"
+                    inputMode="numeric"
                     className={inputClass}
                   />
                 </div>
 
                 <div>
                   <label className="mb-2 block text-sm font-semibold">
-                    Email Address
+                    Email Address *
                   </label>
                   <input
                     type="email"
@@ -290,6 +300,21 @@ function Contact() {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Enter email address"
+                    autoComplete="email"
+                    required
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold">
+                    Inquiry Subject
+                  </label>
+                  <input
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    placeholder="What can we help you plan?"
                     className={inputClass}
                   />
                 </div>
@@ -305,10 +330,9 @@ function Contact() {
                     onChange={handleChange}
                     className={inputClass}
                   >
-                    <option>Holiday Package</option>
-                    <option>Flight</option>
-                    <option>Train</option>
-                    <option>Bus</option>
+                    {serviceTypes.map((serviceType) => (
+                      <option key={serviceType}>{serviceType}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -346,7 +370,7 @@ function Contact() {
                   <input
                     required
                     type="date"
-                    min={new Date().toISOString().split("T")[0]}
+                    min={MIN_TRAVEL_DATE}
                     name="travelDate"
                     value={formData.travelDate}
                     onChange={handleChange}
@@ -385,7 +409,7 @@ function Contact() {
               </div>
 
               {status.message && (
-                <p
+                <div
                   role="status"
                   className={`rounded-xl p-4 text-sm ${
                     status.type === "success"
@@ -393,8 +417,16 @@ function Contact() {
                       : "bg-red-50 text-red-700"
                   }`}
                 >
-                  {status.message}
-                </p>
+                  <p>{status.message}</p>
+                  {status.type === "success" && (
+                    <Link
+                      to="/my-activity?tab=inquiries"
+                      className="mt-2 inline-flex font-semibold underline underline-offset-2"
+                    >
+                      Track your inquiry
+                    </Link>
+                  )}
+                </div>
               )}
 
               <button
@@ -410,7 +442,7 @@ function Contact() {
         </div>
 
         {/* Google Map - Automatically Based on Admin Address */}
-        {address && (
+        {mapEmbedUrl && (
           <div className="mx-auto mt-12 max-w-7xl overflow-hidden rounded-3xl bg-white p-3 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
               <div>
@@ -422,15 +454,17 @@ function Contact() {
                 </p>
               </div>
 
-              <a
-                href={mapDirectionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-full bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-400"
-              >
-                <Navigation size={17} />
-                Get Directions
-              </a>
+              {mapDirectionsUrl && (
+                <a
+                  href={mapDirectionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 rounded-full bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-400"
+                >
+                  <Navigation size={17} />
+                  Get Directions
+                </a>
+              )}
             </div>
 
             <iframe
@@ -447,7 +481,7 @@ function Contact() {
           </div>
         )}
       </section>
-    </MainLayout>
+    </>
   );
 }
 

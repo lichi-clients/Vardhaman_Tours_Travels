@@ -14,10 +14,12 @@ import {
     BriefcaseBusiness,
       CalendarCheck,
 } from "lucide-react";
+import { useBusinessSettings } from "../../context/BusinessSettingsContext";
 
 function AdminSidebar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+      const { settings } = useBusinessSettings();
 
   const menuItems = [
     {
@@ -51,7 +53,7 @@ function AdminSidebar() {
   icon: CalendarCheck,
 },
      {
-      name: "settings",
+      name: "Settings",
       path: "/admin/settings",
       icon: Settings ,
     },
@@ -69,7 +71,9 @@ function AdminSidebar() {
       <header className="fixed left-0 top-0 z-40 flex w-full items-center justify-between bg-[#101c2c] px-5 py-4 text-white md:hidden">
         <div className="flex items-center gap-3">
           <Plane className="text-amber-400" size={24} />
-          <span className="font-bold">Vardhaman Admin</span>
+          <span className="max-w-52 truncate font-bold">
+            {settings?.businessName || "Vardhaman"} Admin
+          </span>
         </div>
 
         <button
@@ -94,7 +98,7 @@ function AdminSidebar() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#101c2c] text-white transition-transform duration-300 md:sticky md:top-0 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col bg-slate-950 text-white transition-transform duration-300 md:sticky md:top-0 md:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -105,7 +109,9 @@ function AdminSidebar() {
             </div>
 
             <div>
-              <h2 className="font-bold">Vardhaman</h2>
+              <h2 className="max-w-36 truncate font-bold">
+                {settings?.businessName || "Vardhaman"}
+              </h2>
               <p className="text-xs tracking-wider text-amber-400">
                 ADMIN PANEL
               </p>
@@ -121,7 +127,7 @@ function AdminSidebar() {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-2 px-4 py-7">
+        <nav className="flex-1 space-y-2 overflow-y-auto px-4 py-7">
           {menuItems.map((item) => {
             const Icon = item.icon;
 

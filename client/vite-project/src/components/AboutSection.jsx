@@ -1,8 +1,12 @@
 
 import { ArrowUpRight, Check } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useBusinessSettings } from "../context/BusinessSettingsContext";
 
 function AboutSection() {
+  const { settings } = useBusinessSettings();
+  const businessName = settings?.businessName || "Vardhaman Tours & Travels";
+
   return (
     <section className="overflow-hidden bg-white px-6 py-24 lg:px-10 lg:py-32">
       <div className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2">
@@ -26,7 +30,7 @@ function AboutSection() {
 
         <div>
           <p className="text-sm font-bold uppercase tracking-[3px] text-amber-600">
-            About Vardhaman
+            About {businessName}
           </p>
 
           <h2 className="mt-5 text-4xl font-bold leading-tight tracking-tight text-slate-900 md:text-5xl">
@@ -37,10 +41,8 @@ function AboutSection() {
           </h2>
 
           <p className="mt-7 leading-8 text-slate-600">
-            Welcome to Vardhaman Tours & Travels. We aim to make
-            your travel planning simple and convenient. From
-            transportation options to holiday planning, we help
-            you explore possibilities for your next journey.
+            {settings?.description ||
+              `Welcome to ${businessName}. We aim to make your travel planning simple and convenient. From transportation options to holiday planning, we help you explore possibilities for your next journey.`}
           </p>
 
           <div className="mt-8 space-y-5">

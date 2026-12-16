@@ -16,9 +16,26 @@ import AdminSidebar from "../components/AdminSidebar";
 const initialForm = {
   title: "",
   description: "",
+  category: "other",
+  priceLabel: "",
+  bookingMode: "Enquiry",
+  displayOrder: "0",
   icon: "Plane",
   image: "",
 };
+
+const serviceCategories = [
+  ["flights", "Flights"],
+  ["hotels", "Hotels"],
+  ["trains", "Trains"],
+  ["buses", "Buses"],
+  ["cabs", "Cabs"],
+  ["activities", "Activities"],
+  ["visa", "Visa assistance"],
+  ["other", "Other"],
+];
+
+const bookingModes = ["Enquiry", "Booking Request"];
 
 const availableIcons = [
   "Plane",
@@ -99,6 +116,10 @@ function AdminServices() {
     setFormData({
       title: service.title || "",
       description: service.description || "",
+      category: service.category || "other",
+      priceLabel: service.priceLabel || "",
+      bookingMode: service.bookingMode || "Enquiry",
+      displayOrder: String(service.displayOrder ?? 0),
       icon: service.icon || "Plane",
       image: service.image || "",
     });
@@ -114,17 +135,21 @@ function AdminServices() {
     try {
       setSaving(true);
       setError("");
+      const payload = {
+        ...formData,
+        displayOrder: Number(formData.displayOrder),
+      };
 
       if (editingId) {
         await API.put(
           `/services/${editingId}`,
-          formData,
+          payload,
           getConfig()
         );
       } else {
         await API.post(
           "/services",
-          formData,
+          payload,
           getConfig()
         );
       }
@@ -298,6 +323,91 @@ function AdminServices() {
                   </select>
                 </div>
 
+                <div>
+                  <label
+                    htmlFor="service-category"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
+                    Service Category
+                  </label>
+                  <select
+                    id="service-category"
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-amber-500"
+                  >
+                    {serviceCategories.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="service-price-label"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
+                    Price / Pricing Label
+                  </label>
+                  <input
+                    id="service-price-label"
+                    type="text"
+                    name="priceLabel"
+                    value={formData.priceLabel}
+                    onChange={handleChange}
+                    maxLength={120}
+                    placeholder="e.g. Request a quote"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="service-booking-mode"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
+                    Request Mode
+                  </label>
+                  <select
+                    id="service-booking-mode"
+                    name="bookingMode"
+                    value={formData.bookingMode}
+                    onChange={handleChange}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-amber-500"
+                  >
+                    {bookingModes.map((mode) => (
+                      <option key={mode}>{mode}</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Requests are confirmed with the team; no live inventory is displayed.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="service-display-order"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
+                    Display Order
+                  </label>
+                  <input
+                    id="service-display-order"
+                    type="number"
+                    name="displayOrder"
+                    value={formData.displayOrder}
+                    onChange={handleChange}
+                    min="0"
+                    max="999"
+                    step="1"
+                    required
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-amber-500"
+                  />
+                </div>
+
                 {/* Image URL */}
                 <div className="sm:col-span-2">
                   <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -381,11 +491,12 @@ function AdminServices() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[850px] text-left">
+              <table className="w-full min-w-[1000px] text-left">
 
                 <thead className="bg-slate-50 text-sm text-slate-500">
                   <tr>
                     <th className="px-5 py-4">Service</th>
+                    <th className="px-5 py-4">Category &amp; Pricing</th>
                     <th className="px-5 py-4">Icon</th>
                     <th className="px-5 py-4">Status</th>
                     <th className="px-5 py-4">Actions</th>
@@ -406,6 +517,19 @@ function AdminServices() {
 
                           <p className="mt-1 max-w-xs truncate text-sm text-slate-500">
                             {service.description}
+                          </p>
+                        </td>
+
+                        <td className="px-5 py-4 text-sm text-slate-600">
+                          <p className="font-medium capitalize">
+                            {service.category || "other"}
+                          </p>
+                          <p className="mt-1">
+                            {service.priceLabel || "No pricing label"}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {service.bookingMode || "Enquiry"} · Order{" "}
+                            {service.displayOrder ?? 0}
                           </p>
                         </td>
 

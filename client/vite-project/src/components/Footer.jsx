@@ -1,166 +1,205 @@
-
 import { Link } from "react-router-dom";
 import {
+  ArrowUpRight,
+  Mail,
   MapPin,
   Phone,
-  Mail,
   Plane,
-  ArrowRight,
 } from "lucide-react";
 import { useBusinessSettings } from "../context/BusinessSettingsContext";
+import { createWhatsAppUrl } from "../utils/whatsapp";
+import WhatsAppLink from "./WhatsAppLink";
+
+const currentYear = new Date().getFullYear();
+
+const travelServices = [
+  ["Flight Booking", "/services?category=flights"],
+  ["Hotel Booking", "/services?category=hotels"],
+  ["Train Booking", "/services?category=trains"],
+  ["Bus Booking", "/services?category=buses"],
+  ["Holiday Packages", "/packages"],
+  ["Cab Booking", "/services?category=cabs"],
+  ["Visa Assistance", "/services?category=visa"],
+];
 
 function Footer() {
   const { settings } = useBusinessSettings();
-
   const businessName =
     settings?.businessName || "Vardhaman Tours & Travels";
-
-  const phone = settings?.phone
-    ? settings.phone.replace(/\D/g, "")
-    : "";
-
+  const phone = String(settings?.phone || "").replace(/[^\d+]/g, "");
   const email = settings?.email || "";
   const address = settings?.address || "";
-  const description =
-    settings?.description ||
-    "Discover beautiful destinations and create unforgettable travel experiences with us.";
+  const socialLinks = settings?.socialLinks || {};
+  const hasWhatsApp = Boolean(createWhatsAppUrl(settings?.whatsapp, ""));
 
   return (
-    <footer className="bg-[#101c2c] text-white">
-      <div className="mx-auto max-w-7xl px-6 py-16">
-
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
-
-          {/* Brand */}
-          <div>
+    <footer className="bg-slate-950 text-white">
+      <div className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <section>
             <Link to="/" className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500">
-                <Plane size={24} className="text-white" />
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-slate-950">
+                <Plane size={22} aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-lg font-bold">
                   {businessName}
-                </h2>
-                <p className="text-xs tracking-[3px] text-amber-400">
-                  TOURS & TRAVELS
-                </p>
-              </div>
+                </span>
+                <span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-amber-300">
+                  Tours &amp; Travels
+                </span>
+              </span>
             </Link>
+            {settings?.description && (
+              <p className="mt-5 text-sm leading-7 text-slate-400">
+                {settings.description}
+              </p>
+            )}
+            <div className="mt-5 flex flex-wrap gap-2">
+              {["facebook", "instagram", "youtube"].map((network) =>
+                socialLinks[network] ? (
+                  <a
+                    key={network}
+                    href={socialLinks[network]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit our ${network}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-2 text-xs capitalize text-slate-300 transition hover:border-amber-400 hover:text-amber-300"
+                  >
+                    {network}
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                ) : null
+              )}
+            </div>
+          </section>
 
-            <p className="mt-6 text-sm leading-7 text-gray-400">
-              {description}
-            </p>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h3 className="mb-6 text-lg font-semibold">
+          <section>
+            <h2 className="mb-5 text-sm font-semibold uppercase tracking-wider">
               Quick Links
-            </h3>
-
-            <ul className="space-y-4 text-sm text-gray-400">
+            </h2>
+            <ul className="space-y-3 text-sm text-slate-400">
               {[
                 ["Home", "/"],
-                ["About Us", "/about"],
-                ["Our Services", "/services"],
-                ["Holiday Packages", "/packages"],
-                ["Contact Us", "/contact"],
+                ["About", "/about"],
+                ["Packages", "/packages"],
+                ["Destinations", "/destinations"],
+                ["Services", "/services"],
+                ["Contact", "/contact"],
               ].map(([label, path]) => (
+                <li key={path}>
+                  <Link to={path} className="transition hover:text-amber-300">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="mb-5 text-sm font-semibold uppercase tracking-wider">
+              Travel Services
+            </h2>
+            <ul className="space-y-3 text-sm text-slate-400">
+              {travelServices.map(([label, path]) => (
                 <li key={path}>
                   <Link
                     to={path}
-                    className="transition hover:text-amber-400"
+                    className="transition hover:text-amber-300"
                   >
                     {label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
 
-          {/* Services */}
-          <div>
-            <h3 className="mb-6 text-lg font-semibold">
-              Our Services
-            </h3>
-
-            <ul className="space-y-4 text-sm text-gray-400">
-              {[
-                "Flight Booking",
-                "Train Booking",
-                "Bus Booking",
-                "Holiday Packages",
-                "Travel Assistance",
-              ].map((service) => (
-                <li key={service} className="flex items-center gap-2">
-                  <ArrowRight size={14} className="text-amber-400" />
-                  {service}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h3 className="mb-6 text-lg font-semibold">
-              Contact Information
-            </h3>
-
-            <div className="space-y-5 text-sm text-gray-400">
-
-              {address && (
-                <p className="flex items-start gap-3">
-                  <MapPin
-                    size={18}
-                    className="mt-1 shrink-0 text-amber-400"
-                  />
-                  <span>{address}</span>
-                </p>
-              )}
-
+          <section>
+            <h2 className="mb-5 text-sm font-semibold uppercase tracking-wider">
+              Customer Support
+            </h2>
+            <ul className="space-y-4 text-sm text-slate-400">
+              <li>
+                <Link
+                  to="/my-activity"
+                  className="transition hover:text-amber-300"
+                >
+                  My Activity
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="transition hover:text-amber-300"
+                >
+                  Contact Support
+                </Link>
+              </li>
               {phone && (
-                <a
-                  href={`tel:${phone}`}
-                  className="flex items-center gap-3 transition hover:text-amber-400"
-                >
-                  <Phone
-                    size={18}
-                    className="shrink-0 text-amber-400"
-                  />
-                  {settings.phone}
-                </a>
+                <li>
+                  <a
+                    href={`tel:${phone}`}
+                    className="flex items-start gap-2 transition hover:text-amber-300"
+                  >
+                    <Phone size={16} className="mt-0.5 shrink-0 text-amber-400" />
+                    {settings.phone}
+                  </a>
+                </li>
               )}
-
               {email && (
-                <a
-                  href={`mailto:${email}`}
-                  className="flex items-center gap-3 transition hover:text-amber-400"
-                >
-                  <Mail
-                    size={18}
-                    className="shrink-0 text-amber-400"
+                <li>
+                  <a
+                    href={`mailto:${email}`}
+                    className="flex items-start gap-2 break-all transition hover:text-amber-300"
+                  >
+                    <Mail size={16} className="mt-0.5 shrink-0 text-amber-400" />
+                    {email}
+                  </a>
+                </li>
+              )}
+              {address && (
+                <li className="flex items-start gap-2">
+                  <MapPin size={16} className="mt-0.5 shrink-0 text-amber-400" />
+                  <span>{address}</span>
+                </li>
+              )}
+              {settings?.openingHours && (
+                <li className="text-slate-400">
+                  Support hours: {settings.openingHours}
+                </li>
+              )}
+              {hasWhatsApp && (
+                <li>
+                  <WhatsAppLink
+                    number={settings?.whatsapp}
+                    message={`Hello, I would like to contact ${businessName}.`}
+                    className="inline-flex items-center gap-2 text-emerald-300 transition hover:text-emerald-200"
                   />
-                  {email}
-                </a>
+                </li>
               )}
+            </ul>
+          </section>
+        </div>
 
-              {!address && !phone && !email && (
-                <p>Contact details will be updated soon.</p>
-              )}
-
-            </div>
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-center text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:text-left">
+          <p>
+            Copyright {currentYear} {businessName}. All rights reserved.
+          </p>
+          <div className="flex justify-center gap-5">
+            <Link
+              to="/privacy-policy"
+              className="transition hover:text-amber-300"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              to="/terms-and-conditions"
+              className="transition hover:text-amber-300"
+            >
+              Terms &amp; Conditions
+            </Link>
           </div>
         </div>
-
-        {/* Bottom */}
-        <div className="mt-14 border-t border-white/10 pt-7 text-center">
-          <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()} {businessName}.
-            All rights reserved.
-          </p>
-        </div>
-
       </div>
     </footer>
   );

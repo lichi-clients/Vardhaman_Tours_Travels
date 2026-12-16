@@ -6,6 +6,7 @@ import {
   getAllInquiries,
    updateInquiryStatus,
 } from "../controllers/inquiryController.js";
+import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -13,7 +14,7 @@ const router = express.Router();
 router.post("/", createInquiry);
 
 // Get all inquiries
-router.get("/", getAllInquiries);
-router.put("/:id", updateInquiryStatus);
+router.get("/", protect, getAllInquiries);
+router.put("/:id", protect, updateInquiryStatus);
 
 export default router;

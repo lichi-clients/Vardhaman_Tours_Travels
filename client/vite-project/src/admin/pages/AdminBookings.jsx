@@ -1,14 +1,11 @@
 
 import { useEffect, useState } from "react";
 import {
-  CalendarDays,
-  Users,
-  Phone,
   CheckCircle,
   XCircle,
-  Clock,
   Eye,
   X,
+  Search,
 } from "lucide-react";
 
 import API from "../../api/axios";
@@ -26,10 +23,14 @@ function AdminBookings() {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [adminNote, setAdminNote] = useState("");
   const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const fetchBookings = async () => {
     try {
       setLoading(true);
+      setError("");
 
       const response = await API.get(
         "/bookings/admin/all",
@@ -39,7 +40,7 @@ function AdminBookings() {
       setBookings(response.data.data || []);
     } catch (error) {
       console.error("Fetch bookings error:", error);
-      alert(
+      setError(
         error.response?.data?.message || "Failed to fetch bookings."
       );
     } finally {
@@ -56,6 +57,8 @@ function AdminBookings() {
 
     try {
       setUpdating(true);
+      setError("");
+      setMessage("");
 
       await API.put(
         `/bookings/admin/${selectedBooking._id}/status`,
@@ -66,15 +69,15 @@ function AdminBookings() {
         getConfig()
       );
 
-      alert(`Booking ${status.toLowerCase()} successfully!`);
+      setMessage(`Booking ${status.toLowerCase()} successfully.`);
 
       setSelectedBooking(null);
       setAdminNote("");
 
-      fetchBookings();
+      await fetchBookings();
     } catch (error) {
       console.error("Update booking error:", error);
-      alert(
+      setError(
         error.response?.data?.message || "Failed to update booking."
       );
     } finally {
@@ -95,6 +98,15 @@ function AdminBookings() {
     }
   };
 
+  const filteredBookings = bookings.filter((booking) => {
+    const query = searchTerm.trim().toLowerCase();
+    return (
+      !query ||
+      [booking.bookingCode, booking.customerName, booking.phone, booking.packageName]
+        .some((value) => String(value || "").toLowerCase().includes(query))
+    );
+  });
+
   return (
     <div className="min-h-screen bg-gray-50 md:flex">
       <AdminSidebar />
@@ -108,6 +120,24 @@ function AdminBookings() {
             Manage customer travel booking requests.
           </p>
         </div>
+
+        {message && (
+          <p role="status" className="mb-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">
+            {message}
+          </p>
+        )}
+
+        <label className="mb-6 flex max-w-xl items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <Search size={18} className="text-slate-400" aria-hidden="true" />
+          <span className="sr-only">Search bookings</span>
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search reference, customer, phone or package"
+            className="w-full bg-transparent text-sm outline-none"
+          />
+        </label>
 
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-xl bg-white p-5 shadow-sm">
@@ -150,9 +180,15 @@ function AdminBookings() {
             <p className="p-8 text-center text-gray-500">
               Loading bookings...
             </p>
-          ) : bookings.length === 0 ? (
+          ) : error ? (
+            <p role="alert" className="p-8 text-center text-red-700">
+              {error}
+            </p>
+          ) : filteredBookings.length === 0 ? (
             <p className="p-8 text-center text-gray-500">
-              No bookings found.
+              {bookings.length === 0
+                ? "No bookings found."
+                : "No bookings match your search."}
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -170,7 +206,7 @@ function AdminBookings() {
                 </thead>
 
                 <tbody className="divide-y">
-                  {bookings.map((booking) => (
+                  {filteredBookings.map((booking) => (
                     <tr key={booking._id} className="hover:bg-gray-50">
                       <td className="p-4 font-medium">
                         {booking.bookingCode}

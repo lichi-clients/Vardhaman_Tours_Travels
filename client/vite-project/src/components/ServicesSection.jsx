@@ -31,6 +31,7 @@ const iconMap = {
 function ServicesSection() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -40,9 +41,8 @@ function ServicesSection() {
         setServices(
           Array.isArray(response.data.data) ? response.data.data : []
         );
-      } catch (error) {
-        console.error("Error fetching services:", error);
-        setServices([]);
+      } catch {
+        setError("Unable to load services. Please try again later.");
       } finally {
         setLoading(false);
       }
@@ -84,13 +84,17 @@ function ServicesSection() {
           <p className="py-10 text-center text-slate-500">
             Loading services...
           </p>
+        ) : error ? (
+          <p role="alert" className="py-10 text-center text-red-700">
+            {error}
+          </p>
         ) : services.length === 0 ? (
           <p className="py-10 text-center text-slate-500">
             No services available right now.
           </p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service, index) => {
+           {services.slice(0, 4).map((service, index) => {
               const Icon = iconMap[service.icon] || Compass;
 
               return (

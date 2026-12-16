@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Save, Loader2, Settings } from "lucide-react";
 import API from "../../api/axios";
 import AdminSidebar from "../components/AdminSidebar";
+import { useBusinessSettings } from "../../context/BusinessSettingsContext";
 
 const initialForm = {
   businessName: "",
@@ -22,6 +23,7 @@ const initialForm = {
 };
 
 function AdminSettings() {
+  const { refreshSettings } = useBusinessSettings();
   const [formData, setFormData] = useState(initialForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -86,6 +88,7 @@ function AdminSettings() {
       setMessage("");
 
       const response = await API.put("/settings", formData);
+      await refreshSettings();
 
       setMessage(
         response.data.message || "Settings saved successfully!"
@@ -206,8 +209,11 @@ function AdminSettings() {
                     value={formData.whatsapp}
                     onChange={handleChange}
                     className={inputClass}
-                    placeholder="Enter WhatsApp number"
+                    placeholder="Include country calling code"
                   />
+                  <p className="mt-2 text-xs text-gray-500">
+                    Include the international country calling code for WhatsApp links.
+                  </p>
                 </div>
 
                 <div>

@@ -10,12 +10,19 @@ import businessSettingsRoutes from "./src/routes/businessSettingsRoutes.js";
 import destinationRoutes from "./src/routes/destinationRoutes.js";
 import serviceRoutes from "./src/routes/serviceRoutes.js";
 import bookingRoutes from "./src/routes/bookingRoutes.js";
+import customerActivityRoutes from "./src/routes/customerActivityRoutes.js";
 dotenv.config();
 
 const app = express();
 
 // Middlewares
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 
@@ -33,6 +40,7 @@ app.use("/api/settings", businessSettingsRoutes);
 app.use("/api/destinations", destinationRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/customer-activity", customerActivityRoutes);
 // Start server after database connection
 const startServer = async () => {
   try {

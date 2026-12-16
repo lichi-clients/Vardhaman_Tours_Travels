@@ -9,8 +9,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useBusinessSettings } from "../context/BusinessSettingsContext";
 
 function About() {
+  const { settings } = useBusinessSettings();
+  const businessName = settings?.businessName || "Vardhaman Tours & Travels";
+
   const features = [
     {
       icon: ShieldCheck,
@@ -56,7 +60,7 @@ function About() {
           </p>
 
           <h1 className="mt-5 text-4xl font-bold md:text-6xl">
-            About Vardhaman Tours & Travels
+            About {businessName}
           </h1>
 
           <p className="mt-6 leading-8 text-slate-300">
@@ -87,7 +91,7 @@ function About() {
             </h2>
 
             <p className="mt-6 leading-8 text-slate-600">
-              Vardhaman Tours & Travels is focused on helping people
+              {businessName} is focused on helping people
               discover destinations and plan their journeys with ease.
               From travel enquiries to holiday planning, we aim to make
               your travel experience simple and enjoyable.
@@ -186,6 +190,60 @@ function About() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Travel planning process */}
+      <section className="bg-slate-50 px-6 py-20 lg:px-10">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[3px] text-amber-700">
+              A Clear Process
+            </p>
+            <h2 className="mt-4 text-3xl font-bold text-slate-900 md:text-4xl">
+              How travel planning works
+            </h2>
+            <p className="mt-4 leading-7 text-slate-600">
+              From your first enquiry to confirmed travel arrangements, each
+              step is discussed with you.
+            </p>
+          </div>
+
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              [
+                "Share your plans",
+                "Tell us where you want to go, when you plan to travel and what you need.",
+              ],
+              [
+                "Review suitable options",
+                "Our team reviews your request and gets in touch to discuss possible arrangements.",
+              ],
+              [
+                "Confirm the details",
+                "Availability, pricing and arrangements are confirmed with you before a booking is finalized.",
+              ],
+              [
+                "Get ready to travel",
+                "After confirmation, our team shares the relevant next steps for your journey.",
+              ],
+            ].map(([title, description], index) => (
+              <li
+                key={title}
+                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-900">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-5 text-lg font-semibold text-slate-900">
+                  {title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  {description}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

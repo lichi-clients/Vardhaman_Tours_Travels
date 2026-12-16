@@ -19,8 +19,28 @@ const initialForm = {
   description: "",
   price: "",
   duration: "",
+  category: "General",
+  inclusions: "",
+  exclusions: "",
+  itinerary: "",
   image: "",
 };
+
+const packageCategories = [
+  "General",
+  "Adventure",
+  "Beach",
+  "Cultural",
+  "Family",
+  "Pilgrimage",
+  "Wildlife",
+];
+
+const parseList = (value) =>
+  value
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 
 function AdminPackages() {
   const [packages, setPackages] = useState([]);
@@ -95,6 +115,16 @@ function AdminPackages() {
       description: item.description || "",
       price: item.price ?? "",
       duration: item.duration || "",
+      category: item.category || "General",
+      inclusions: Array.isArray(item.inclusions)
+        ? item.inclusions.join("\n")
+        : "",
+      exclusions: Array.isArray(item.exclusions)
+        ? item.exclusions.join("\n")
+        : "",
+      itinerary: Array.isArray(item.itinerary)
+        ? item.itinerary.join("\n")
+        : "",
       image: item.image || "",
     });
 
@@ -113,6 +143,9 @@ function AdminPackages() {
       const payload = {
         ...formData,
         price: Number(formData.price),
+        inclusions: parseList(formData.inclusions),
+        exclusions: parseList(formData.exclusions),
+        itinerary: parseList(formData.itinerary),
       };
 
       if (editingId) {
@@ -288,6 +321,26 @@ function AdminPackages() {
                   </div>
                 ))}
 
+                <div>
+                  <label
+                    htmlFor="package-category"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
+                    Package Category
+                  </label>
+                  <select
+                    id="package-category"
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-amber-500"
+                  >
+                    {packageCategories.map((category) => (
+                      <option key={category}>{category}</option>
+                    ))}
+                  </select>
+                </div>
+
                 <div className="sm:col-span-2">
                   <label className="mb-2 block text-sm font-medium text-slate-700">
                     Description
@@ -303,6 +356,34 @@ function AdminPackages() {
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-amber-500"
                   />
                 </div>
+
+                {[
+                  ["inclusions", "What's Included", "Add one item per line."],
+                  ["exclusions", "What's Not Included", "Add one item per line."],
+                  ["itinerary", "Day-by-day Itinerary", "Add one day or activity per line."],
+                ].map(([name, label, placeholder]) => (
+                  <div key={name}>
+                    <label
+                      htmlFor={`package-${name}`}
+                      className="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                      {label}
+                    </label>
+                    <textarea
+                      id={`package-${name}`}
+                      name={name}
+                      value={formData[name]}
+                      onChange={handleChange}
+                      placeholder={placeholder}
+                      rows={4}
+                      maxLength={name === "itinerary" ? 15000 : 6000}
+                      className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-amber-500"
+                    />
+                    <p className="mt-1 text-xs text-slate-500">
+                      Enter up to 30 lines.
+                    </p>
+                  </div>
+                ))}
               </div>
 
               <div className="mt-6 flex flex-wrap gap-3">

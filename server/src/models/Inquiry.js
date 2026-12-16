@@ -21,9 +21,26 @@ const inquirySchema = new mongoose.Schema(
       lowercase: true,
     },
 
+    subject: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 160,
+    },
+
     serviceType: {
       type: String,
-      enum: ["Flight", "Train", "Bus", "Holiday Package"],
+      enum: [
+        "Flight",
+        "Hotel",
+        "Train",
+        "Bus",
+        "Cab",
+        "Activity",
+        "Visa",
+        "Other",
+        "Holiday Package",
+      ],
       required: true,
     },
 
@@ -56,8 +73,24 @@ const inquirySchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["Pending", "Contacted", "Confirmed", "Cancelled"],
+      enum: [
+        "Pending",
+        "In Progress",
+        "Replied",
+        "Confirmed",
+        "Rejected",
+        "Closed",
+        "Contacted",
+        "Cancelled",
+      ],
       default: "Pending",
+    },
+
+    adminReply: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 2000,
     },
   },
   { timestamps: true }

@@ -1,6 +1,58 @@
 
 import Package from "../models/Package.js";
 
+const packageCategories = [
+  "General",
+  "Adventure",
+  "Beach",
+  "Cultural",
+  "Family",
+  "Pilgrimage",
+  "Wildlife",
+];
+const packageListFields = ["inclusions", "exclusions", "itinerary"];
+
+const normalizePackageMetadata = (body) => {
+  const metadata = {};
+
+  if (body.category !== undefined) {
+    if (
+      typeof body.category !== "string" ||
+      !packageCategories.includes(body.category.trim())
+    ) {
+      return { error: "Please select a valid package category." };
+    }
+
+    metadata.category = body.category.trim();
+  }
+
+  for (const field of packageListFields) {
+    if (body[field] === undefined) {
+      continue;
+    }
+
+    if (
+      !Array.isArray(body[field]) ||
+      body[field].length > 30 ||
+      body[field].some(
+        (item) =>
+          typeof item !== "string" ||
+          item.length > (field === "itinerary" ? 500 : 200)
+      )
+    ) {
+      return {
+        error: `${field} must be a list of up to 30 text items.`,
+      };
+    }
+
+    metadata[field] = body[field]
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return { metadata };
+};
+
 // Create Package
 export const createPackage = async (req, res) => {
   try {
@@ -26,6 +78,14 @@ export const createPackage = async (req, res) => {
       });
     }
 
+    const { metadata, error } = normalizePackageMetadata(req.body);
+    if (error) {
+      return res.status(400).json({
+        success: false,
+        message: error,
+      });
+    }
+
     const newPackage = await Package.create({
       title,
       destination,
@@ -33,6 +93,7 @@ export const createPackage = async (req, res) => {
       price,
       duration,
       image,
+      ...metadata,
     });
 
     res.status(201).json({
@@ -97,9 +158,17 @@ export const getSinglePackage = async (req, res) => {
 // Update Package
 export const updatePackage = async (req, res) => {
   try {
+    const { metadata, error } = normalizePackageMetadata(req.body);
+    if (error) {
+      return res.status(400).json({
+        success: false,
+        message: error,
+      });
+    }
+
     const updatedPackage = await Package.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      { ...req.body, ...metadata },
       {
         new: true,
         runValidators: true,

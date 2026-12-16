@@ -48,6 +48,12 @@ function DestinationsSection() {
             Find inspiration for your next adventure and explore
             destinations worth remembering.
           </p>
+          <Link
+            to="/destinations"
+            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-amber-800 hover:text-amber-900"
+          >
+            View all destinations <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </div>
 
         {loading && (
@@ -67,17 +73,23 @@ function DestinationsSection() {
 
         {!loading && !error && destinations.length > 0 && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {destinations.map((destination) => (
+           {destinations.slice(0, 3).map((destination) => (
               <div
                 key={destination._id}
                 className="group relative h-[360px] overflow-hidden rounded-2xl bg-slate-900"
               >
-                <img
-                  src={destination.image}
-                  alt={destination.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                />
+                {destination.image ? (
+                  <img
+                    src={destination.image}
+                    alt={destination.name}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center bg-slate-800">
+                    <MapPin size={32} className="text-slate-500" aria-hidden="true" />
+                  </div>
+                )}
 
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-transparent" />
 

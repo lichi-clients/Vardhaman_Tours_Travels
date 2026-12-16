@@ -13,6 +13,38 @@ const serviceSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    category: {
+      type: String,
+      enum: [
+        "flights",
+        "hotels",
+        "trains",
+        "buses",
+        "cabs",
+        "activities",
+        "visa",
+        "other",
+      ],
+      default: "other",
+      trim: true,
+    },
+    priceLabel: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: "",
+    },
+    bookingMode: {
+      type: String,
+      enum: ["Enquiry", "Booking Request"],
+      default: "Enquiry",
+    },
+    displayOrder: {
+      type: Number,
+      min: 0,
+      max: 999,
+      default: 0,
+    },
     icon: {
       type: String,
       default: "Plane",

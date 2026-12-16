@@ -1,16 +1,26 @@
 
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, CalendarDays, User, Phone, Mail } from "lucide-react";
+import { useParams, Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  CalendarDays,
+  User,
+  Phone,
+  Mail,
+  CheckCircle,
+} from "lucide-react";
 import API from "../api/axios";
+
+const MIN_TRAVEL_DATE = new Date(Date.now() + 86400000)
+  .toISOString()
+  .split("T")[0];
 
 function BookingForm() {
   const { id } = useParams();
-  const navigate = useNavigate();
-
   const [packageData, setPackageData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     customerName: "",
@@ -50,6 +60,7 @@ function BookingForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     try {
       setSubmitting(true);
@@ -62,7 +73,7 @@ function BookingForm() {
 
       setBookingResult(response.data.data);
     } catch (error) {
-      alert(
+      setError(
         error.response?.data?.message ||
           "Booking request failed. Please try again."
       );
@@ -90,8 +101,8 @@ function BookingForm() {
     return (
       <div className="min-h-screen bg-slate-50 px-6 py-20">
         <div className="mx-auto max-w-xl rounded-2xl bg-white p-8 text-center shadow-lg">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl text-green-600">
-            ✓
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+            <CheckCircle size={30} aria-hidden="true" />
           </div>
 
           <h1 className="mt-5 text-2xl font-bold text-slate-900">
@@ -118,15 +129,23 @@ function BookingForm() {
           </div>
 
           <p className="mt-5 text-sm text-slate-500">
-            Please save your Booking ID to check your booking status later.
+            You can track the latest status anytime using your registered email and phone number.
           </p>
 
-          <Link
-            to="/packages"
-            className="mt-7 inline-block rounded-xl bg-amber-500 px-6 py-3 font-semibold text-white hover:bg-amber-600"
-          >
-            Explore More Packages
-          </Link>
+          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              to="/my-activity?tab=bookings"
+              className="inline-flex items-center justify-center rounded-xl bg-amber-500 px-6 py-3 font-semibold text-slate-950 hover:bg-amber-400"
+            >
+              Track My Booking
+            </Link>
+            <Link
+              to="/packages"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Explore More Packages
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -182,6 +201,11 @@ function BookingForm() {
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+              {error && (
+                <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
               <div>
                 <label className="mb-2 block text-sm font-semibold">
                   Full Name
@@ -252,7 +276,7 @@ function BookingForm() {
                       name="travelDate"
                       value={formData.travelDate}
                       onChange={handleChange}
-                      min={new Date(Date.now() + 86400000).toISOString().split("T")[0]}
+                      min={MIN_TRAVEL_DATE}
                       required
                       className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 outline-none focus:border-amber-500"
                     />
